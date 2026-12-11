@@ -1,0 +1,13 @@
+{
+  "name": "public-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "dev": "wrangler dev --persist-to ../../.wrangler/state --port 8787"
+  },
+  "dependencies": {
+    "hono": "latest",
+    "@nexus/contracts": "workspace:*"
+  }
+}

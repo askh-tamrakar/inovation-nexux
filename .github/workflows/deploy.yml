@@ -1,0 +1,51 @@
+name: Deploy selected environment
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        type: choice
+        required: true
+        options: [staging, production]
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ inputs.environment }}
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    env:
+      NEXUS_ENV: ${{ inputs.environment }}
+      PUBLIC_D1_ID: ${{ vars.PUBLIC_D1_ID }}
+      PRIVATE_D1_ID: ${{ vars.PRIVATE_D1_ID }}
+      PUBLIC_BUCKET: ${{ vars.PUBLIC_BUCKET }}
+      PRIVATE_BUCKET: ${{ vars.PRIVATE_BUCKET }}
+      PUBLIC_HOST: ${{ vars.PUBLIC_HOST }}
+      ADMIN_HOST: ${{ vars.ADMIN_HOST }}
+      ACCESS_ISSUER: ${{ vars.ACCESS_ISSUER }}
+      ACCESS_AUDIENCE: ${{ vars.ACCESS_AUDIENCE }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --global pnpm@11.25.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test && pnpm build
+      - run: node scripts/environment.mjs
+      - run: |
+          pnpm exec wrangler deploy --dry-run --config apps/public-api/deployment.generated.json --env "$NEXUS_ENV"
+          pnpm exec wrangler deploy --dry-run --config apps/admin-api/deployment.generated.json --env "$NEXUS_ENV"
+      - run: |
+          pnpm exec wrangler d1 migrations apply PUBLIC --config apps/public-api/deployment.generated.json --env "$NEXUS_ENV" --remote
+          pnpm exec wrangler d1 migrations apply PRIVATE --config apps/admin-api/deployment.generated.json --env "$NEXUS_ENV" --remote
+          pnpm exec wrangler deploy --config apps/public-api/deployment.generated.json --env "$NEXUS_ENV"
+          pnpm exec wrangler deploy --config apps/admin-api/deployment.generated.json --env "$NEXUS_ENV"
+          curl --fail --silent --show-error "https://$PUBLIC_HOST/api/health"
+          slot_status=$(curl --silent --output /dev/null --write-out '%{http_code}' "https://$PUBLIC_HOST/q/20")
+          case "$slot_status" in 200|302) ;; *) exit 1 ;; esac
+          status=$(curl --silent --output /dev/null --write-out '%{http_code}' "https://$ADMIN_HOST/api/projects")
+          case "$status" in 302|401|403) ;; *) exit 1 ;; esac

@@ -1,0 +1,12 @@
+node_modules/
+deployment.generated.json
+test-results/
+playwright-report/
+*.age
+dist/
+.wrangler/
+.turbo/
+.dev.vars
+.env
+*.sqlite
+*.sql.gz

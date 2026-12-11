@@ -1,0 +1,14 @@
+{
+  "name": "admin-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "dev": "node -e \"const n=require('net'),s=Date.now();(function p(){const c=n.connect(8787,'127.0.0.1',()=>{c.end();setTimeout(()=>process.exit(0),1000)});c.on('error',()=>{c.destroy();Date.now()-s>60000?process.exit(0):setTimeout(p,300)})})()\" && wrangler dev --persist-to ../../.wrangler/state --port 8788"
+  },
+  "dependencies": {
+    "hono": "latest",
+    "@nexus/contracts": "workspace:*",
+    "jose": "latest"
+  }
+}

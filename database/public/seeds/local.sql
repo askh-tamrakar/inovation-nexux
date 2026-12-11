@@ -1,0 +1,1 @@
+INSERT INTO exhibits(id,version,data) VALUES('IN-LOCAL-001',1,'{"title":"Sensor telemetry workbench","summary":"Local development fixture demonstrating how a project record appears in the catalogue.","category":"Internet of Things","year":2026,"technology":"Microcontroller, telemetry","status":"Active research"}') ON CONFLICT(id) DO NOTHING;

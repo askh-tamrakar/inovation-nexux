@@ -1,0 +1,35 @@
+body {
+  background: #0b192b;
+  color: #f4f7fc;
+  font: 16px/1.6 system-ui;
+  margin: 0;
+}
+main {
+  max-width: 840px;
+  margin: auto;
+  padding: 3rem 1.5rem;
+}
+form,
+article {
+  padding: 1.4rem;
+  border: 1px solid #52647a;
+  margin: 1rem 0;
+}
+label {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.6rem 0;
+  text-transform: capitalize;
+}
+input,
+select,
+button {
+  padding: 0.65rem;
+  font: inherit;
+}
+button {
+  background: #9beaff;
+  border: 0;
+  cursor: pointer;
+  margin-right: 0.5rem;
+}

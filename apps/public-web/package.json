@@ -1,0 +1,19 @@
+{
+  "name": "public-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc && vite build",
+    "dev": "vite --port 5173"
+  },
+  "dependencies": {
+    "react": "latest",
+    "react-dom": "latest",
+    "@nexus/contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "vite": "latest",
+    "@types/react": "latest",
+    "@types/react-dom": "latest"
+  }
+}

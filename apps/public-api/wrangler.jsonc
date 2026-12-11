@@ -1,0 +1,24 @@
+{
+  "name": "nexus-public",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "triggers":{"crons":["18 2 * * *"]},
+  "r2_buckets": [{"binding":"PUBLIC_MEDIA","bucket_name":"nexus-public-media-local"}],
+  "ratelimits": [{"name":"VIEW_LIMIT","namespace_id":"1001","simple":{"limit":10,"period":60}}],
+  "preview_urls": false,
+  "d1_databases": [
+    {
+      "binding": "PUBLIC",
+      "database_name": "nexus-public",
+      "database_id": "00000000-0000-4000-8000-000000000001",
+      "migrations_dir": "../../database/public/migrations"
+    }
+  ],
+  "assets": {
+    "directory": "../public-web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": true
+  }
+}
