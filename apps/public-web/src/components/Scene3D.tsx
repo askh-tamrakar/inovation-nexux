@@ -25,7 +25,8 @@ export function HeroFloating3D() {
           transform: `translate3d(${mouse.x * -14}px, ${mouse.y * -10}px, 0) rotate(-12deg)`,
         }}
       >
-        <div className="obj3dTile tileYellow">⚡</div>
+        <img src="/gradia/triangle.png" alt="" />
+        <img className="avatar" src="/gradia/blueface.png" alt="" />
       </div>
 
       <div
@@ -34,7 +35,8 @@ export function HeroFloating3D() {
           transform: `translate3d(${mouse.x * 16}px, ${mouse.y * -12}px, 0) rotate(10deg)`,
         }}
       >
-        <div className="obj3dTile tileBlue">◈</div>
+        <img src="/gradia/square.png" alt="" />
+        <img className="avatar" src="/gradia/redface.png" alt="" />
       </div>
 
       <div
@@ -43,7 +45,8 @@ export function HeroFloating3D() {
           transform: `translate3d(${mouse.x * -18}px, ${mouse.y * 14}px, 0) rotate(8deg)`,
         }}
       >
-        <div className="obj3dTile tilePurple">✦</div>
+        <img src="/gradia/yellow.png" alt="" />
+        <img className="avatar" src="/gradia/goldface.png" alt="" />
       </div>
 
       <div
@@ -52,8 +55,17 @@ export function HeroFloating3D() {
           transform: `translate3d(${mouse.x * 14}px, ${mouse.y * 12}px, 0) rotate(-9deg)`,
         }}
       >
-        <div className="obj3dTile tileMint">▲</div>
+        <img src="/gradia/diamond.png" alt="" />
+        <img className="avatar" src="/gradia/mintface.png" alt="" />
       </div>
+      {["aqua", "gold", "lilac"].map((color) => (
+        <img
+          key={color}
+          className={"spark spark-" + color}
+          src={"/gradia/" + color + ".png"}
+          alt=""
+        />
+      ))}
     </div>
   );
 }
@@ -64,7 +76,8 @@ const FALLBACK_SLIDES = [
     title: "Autonomous Campus Rover",
     category: "Robotics & AI",
     year: 2026,
-    summary: "LiDAR-guided navigation prototype for campus delivery and mapping.",
+    summary:
+      "LiDAR-guided navigation prototype for campus delivery and mapping.",
     technology: "ROS 2 · Edge AI",
     image: "",
     grad: "linear-gradient(145deg, #fff5d6 0%, #fde68a 100%)",
@@ -74,7 +87,8 @@ const FALLBACK_SLIDES = [
     title: "Smart Grid Telemetry",
     category: "IoT & Embedded",
     year: 2026,
-    summary: "Real-time power quality monitoring and anomaly alerts across labs.",
+    summary:
+      "Real-time power quality monitoring and anomaly alerts across labs.",
     technology: "ESP32 · MQTT",
     image: "",
     grad: "linear-gradient(145deg, #e0f2fe 0%, #bae6fd 100%)",
@@ -136,7 +150,11 @@ export function Coverflow3D({ projects }: { projects: Exhibit[] }) {
 
   return (
     <div className="coverflowWrap">
-      <div className="coverflowStage" role="region" aria-label="3D Project Carousel">
+      <div
+        className="coverflowStage"
+        role="region"
+        aria-label="3D Project Carousel"
+      >
         {slides.map((slide, i) => {
           let offset = i - safeActive;
           if (offset > count / 2) offset -= count;

@@ -16,6 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: ${{ inputs.environment }}
     env:
+      CI: "true"
       NEXUS_ENV: ${{ inputs.environment }}
       PUBLIC_D1_ID: ${{ vars.PUBLIC_D1_ID }}
       PRIVATE_D1_ID: ${{ vars.PRIVATE_D1_ID }}
@@ -28,24 +29,46 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node 24
+        uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: npm install --global pnpm@11.25.0
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm test && pnpm build
-      - run: node scripts/environment.mjs
-      - run: |
+
+      - name: Validate deployment configuration
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "Missing secret CLOUDFLARE_API_TOKEN"; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "Missing variable CLOUDFLARE_ACCOUNT_ID"; exit 1; }
+          node scripts/environment.mjs
+
+      - name: Install pnpm and dependencies
+        run: |
+          npm install --global pnpm@11.25.0
+          pnpm install --frozen-lockfile
+
+      - name: Run tests and build
+        run: pnpm test && pnpm build
+
+      - name: Dry-run Worker bundles
+        run: |
           pnpm exec wrangler deploy --dry-run --config apps/public-api/deployment.generated.json --env "$NEXUS_ENV"
           pnpm exec wrangler deploy --dry-run --config apps/admin-api/deployment.generated.json --env "$NEXUS_ENV"
-      - run: |
+
+      - name: Apply remote D1 migrations
+        run: |
           pnpm exec wrangler d1 migrations apply PUBLIC --config apps/public-api/deployment.generated.json --env "$NEXUS_ENV" --remote
           pnpm exec wrangler d1 migrations apply PRIVATE --config apps/admin-api/deployment.generated.json --env "$NEXUS_ENV" --remote
+
+      - name: Deploy Workers
+        run: |
           pnpm exec wrangler deploy --config apps/public-api/deployment.generated.json --env "$NEXUS_ENV"
           pnpm exec wrangler deploy --config apps/admin-api/deployment.generated.json --env "$NEXUS_ENV"
+
+      - name: Smoke-test deployed endpoints
+        run: |
           curl --fail --silent --show-error "https://$PUBLIC_HOST/api/health"
-          slot_status=$(curl --silent --output /dev/null --write-out '%{http_code}' "https://$PUBLIC_HOST/q/20")
-          case "$slot_status" in 200|302) ;; *) exit 1 ;; esac
+          node scripts/check-wall.mjs "https://$PUBLIC_HOST"
           status=$(curl --silent --output /dev/null --write-out '%{http_code}' "https://$ADMIN_HOST/api/projects")
-          case "$status" in 302|401|403) ;; *) exit 1 ;; esac
+          case "$status" in 302|401|403) ;; *) echo "Admin endpoint must reject anonymous requests (got $status)"; exit 1 ;; esac

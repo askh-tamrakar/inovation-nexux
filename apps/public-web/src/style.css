@@ -1,3 +1,9 @@
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("/gradia/instrument-sans.ttf") format("truetype");
+  font-weight: 400 700;
+  font-display: swap;
+}
 :root {
   --bg: #ffffff;
   --surface: #f7f7f9;
@@ -22,10 +28,28 @@ html {
 
 body {
   margin: 0;
-  background: var(--bg);
+  background-color: #fcfbff;
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      transparent 0 2px,
+      #66528c08 3px,
+      transparent 4px
+    ),
+    radial-gradient(
+      ellipse 400px 330px at calc(50% + 260px) 290px,
+      #efc7f3 0%,
+      transparent 98%
+    ),
+    radial-gradient(
+      ellipse 420px 260px at 43% 345px,
+      #f4ecda 0%,
+      transparent 95%
+    );
+  background-repeat: repeat, no-repeat, no-repeat;
   color: var(--ink);
   font:
-    16px/1.6 "Plus Jakarta Sans",
+    16px/1.6 "Instrument Sans",
     "Inter",
     system-ui,
     -apple-system,
@@ -39,25 +63,22 @@ a {
 }
 
 .shell {
-  width: min(1140px, calc(100% - 40px));
+  width: min(1152px, calc(100% - 40px));
   margin: 0 auto;
 }
 
 /* Sticky Clean White Navbar (matches Gradia) */
 .topbarWrap {
-  position: sticky;
+  position: relative;
   top: 0;
   z-index: 40;
-  background: rgba(255, 255, 255, 0.86);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(26, 27, 32, 0.05);
+  background: transparent;
 }
 
 header {
-  width: min(1140px, calc(100% - 40px));
+  width: min(1152px, calc(100% - 40px));
   margin: 0 auto;
-  padding: 14px 0;
+  padding: 24px 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -169,10 +190,124 @@ p {
   color: var(--muted);
 }
 
+.menuToggle {
+  display: none;
+}
+.navCta {
+  border-radius: 99px;
+  background: linear-gradient(#434650, #171921);
+  box-shadow:
+    inset 0 1px 2px #ffffff66,
+    0 2px 4px #20162e20;
+}
+.heroInner h1 {
+  font-size: clamp(36px, 4.4vw, 56px);
+  font-weight: 600;
+  line-height: 1.28;
+  letter-spacing: -0.05em;
+}
+.heroInner .eyebrow {
+  color: #68337d;
+  background: #fff9;
+  border-radius: 99px;
+  padding: 3px 13px;
+  box-shadow: inset 0 0 6px #cca7f84d;
+  margin-bottom: 18px;
+}
+.heroInner .button:not(.ghost) {
+  background: linear-gradient(105deg, #eeebff, #ffffec);
+  color: var(--ink);
+  border-radius: 99px;
+  box-shadow:
+    inset 0 -2px 5px #b99bd14a,
+    0 2px 4px #78609229;
+  padding: 11px 22px;
+}
+.floatObj img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.floatObj .avatar {
+  position: absolute;
+  inset: 16%;
+  width: 68%;
+  height: 68%;
+}
+.heroFloatLayer .objTopLeft {
+  top: 36px;
+  left: 7.4%;
+  width: 118px;
+}
+.heroFloatLayer .objTopRight {
+  top: 36px;
+  right: 6.3%;
+  width: 102px;
+}
+.heroFloatLayer .objBottomLeft {
+  top: 362px;
+  bottom: auto;
+  left: 0;
+  width: 112px;
+}
+.heroFloatLayer .objBottomRight {
+  top: 362px;
+  bottom: auto;
+  right: 0;
+  width: 118px;
+}
+.spark {
+  position: absolute;
+  height: auto;
+}
+.spark-aqua {
+  width: 56px;
+  left: 4.7%;
+  top: 197px;
+}
+.spark-gold {
+  width: 48px;
+  right: 18.75%;
+  top: 336px;
+}
+.spark-lilac {
+  width: 32px;
+  left: 18.4%;
+  top: 426px;
+}
+.heroSection + .marqueeSection {
+  padding: 52px 0 95px;
+  mask-image: linear-gradient(90deg, transparent, black 6% 94%, transparent);
+}
+.heroSection + .marqueeSection .marqueeCaption {
+  font-size: 16px;
+  margin: 0 auto 32px;
+}
+.marqueeTrack .marqueeItem {
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+}
+.pillarCol .pillarIcon3d {
+  background: none;
+  box-shadow: none;
+  width: min(10vw, 125px);
+  height: auto;
+}
+.pillarIcon3d img {
+  width: 100%;
+  height: auto;
+}
+.sectionBlock .centerHead h2 {
+  font-weight: 600;
+  letter-spacing: -0.05em;
+}
 /* Centered Hero + Floating 3D Tiles */
 .heroSection {
   position: relative;
-  padding: 88px 0 64px;
+  padding: 94px 0 80px;
+  min-height: 570px;
   text-align: center;
 }
 
@@ -184,9 +319,9 @@ p {
 }
 
 .heroLead {
-  max-width: 490px;
-  margin: 18px auto 28px;
-  font-size: 16px;
+  max-width: 540px;
+  margin: 18px auto 32px;
+  font-size: 18px;
   line-height: 1.6;
 }
 
@@ -674,7 +809,8 @@ input {
 
 .tiltCard {
   transform-style: preserve-3d;
-  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform: perspective(900px) rotateX(var(--rx, 0deg))
+    rotateY(var(--ry, 0deg));
   transition: transform 0.18s ease-out;
 }
 
@@ -907,5 +1043,127 @@ select:focus-visible {
   .tiltCard,
   .coverflowCard {
     transition: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .heroFloatLayer {
+    opacity: 1;
+  }
+  .heroFloatLayer .floatObj {
+    width: 62px;
+  }
+  .spark-aqua,
+  .spark-gold {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  body {
+    background-image:
+      repeating-linear-gradient(
+        45deg,
+        transparent 0 2px,
+        #66528c08 3px,
+        transparent 4px
+      ),
+      radial-gradient(ellipse 260px 300px at 83% 245px, #f3d9ef, transparent);
+    background-repeat: repeat, no-repeat;
+  }
+  header,
+  .shell {
+    width: calc(100% - 32px);
+  }
+  header {
+    padding: 16px 0;
+    min-height: 66px;
+    flex-wrap: nowrap;
+  }
+  .menuToggle {
+    display: grid;
+    place-content: center;
+    gap: 5px;
+    background: transparent;
+    border: 0;
+    width: 40px;
+    height: 36px;
+    cursor: pointer;
+  }
+  .menuToggle span {
+    display: block;
+    width: 19px;
+    height: 2px;
+    background: var(--ink);
+  }
+  header nav,
+  header .navCta {
+    display: none;
+  }
+  header nav.isOpen {
+    display: grid;
+    position: absolute;
+    top: 60px;
+    inset-inline: 16px;
+    padding: 16px 20px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-lg);
+  }
+  .heroSection {
+    min-height: 500px;
+    padding: 65px 0 56px;
+  }
+  .heroInner h1 {
+    font-size: clamp(33px, 9.1vw, 44px);
+    line-height: 1.3;
+  }
+  .heroLead {
+    font-size: 16px;
+    margin: 18px auto 30px;
+  }
+  .ctaRow {
+    display: grid;
+    gap: 7px;
+    width: 100%;
+  }
+  .ctaRow .button {
+    justify-content: center;
+  }
+  .heroFloatLayer .floatObj {
+    display: block;
+    width: 48px;
+  }
+  .heroFloatLayer .objTopLeft {
+    left: 0;
+    top: 31px;
+  }
+  .heroFloatLayer .objTopRight {
+    right: 0;
+    top: 16px;
+  }
+  .heroFloatLayer .objBottomLeft {
+    display: none;
+  }
+  .heroFloatLayer .objBottomRight {
+    top: auto;
+    bottom: 42px;
+    right: 1%;
+    width: 60px;
+  }
+  .spark-lilac {
+    left: 4%;
+    top: auto;
+    bottom: 132px;
+    width: 20px;
+  }
+  .heroSection + .marqueeSection {
+    padding: 40px 0 75px;
+  }
+  .sectionBlock {
+    padding: 54px 0;
+  }
+  .pillarCol .pillarIcon3d {
+    width: 90px;
   }
 }

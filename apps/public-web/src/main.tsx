@@ -17,6 +17,7 @@ const TRACKS = [
 ];
 
 function Exhibition() {
+  const [menuOpen, setMenuOpen] = useState(false);
   const [rows, setRows] = useState<Exhibit[]>([]),
     [state, setState] = useState("Loading exhibition…"),
     [query, search] = useState(""),
@@ -72,7 +73,30 @@ function Exhibition() {
             </span>
             <span>Innovation Nexus</span>
           </a>
-          <nav>
+          <button
+            type="button"
+            className="menuToggle"
+            aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+            aria-controls="site-navigation"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen(!menuOpen)}
+          >
+            <span />
+            <span />
+          </button>
+          <nav
+            id="site-navigation"
+            className={menuOpen ? "isOpen" : ""}
+            onClick={() => setMenuOpen(false)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                setMenuOpen(false);
+                document
+                  .querySelector<HTMLButtonElement>(".menuToggle")
+                  ?.focus();
+              }
+            }}
+          >
             <a href="/#collection">Innovations</a>
             <a
               href="/teams"
@@ -232,7 +256,7 @@ function Exhibition() {
               <div className="heroInner">
                 <div className="eyebrow">
                   <span>✦</span>
-                  <span>Adina Institute of Science and Technology</span>
+                  <span>Department of CSE · ADINA</span>
                 </div>
                 <h1>
                   Innovation Nexus,
@@ -273,12 +297,10 @@ function Exhibition() {
             {/* 3. 3-Column Research Pillars */}
             <section className="sectionBlock">
               <div className="centerHead">
-                <h2>
-                  Engineering projects that create meaningful impact
-                </h2>
+                <h2>Engineering projects that create meaningful impact</h2>
                 <p>
-                  From early prototypes to peer-reviewed departmental
-                  exhibits, built with clarity and permanent documentation.
+                  From early prototypes to peer-reviewed departmental exhibits,
+                  built with clarity and permanent documentation.
                 </p>
               </div>
               <div className="pillarsGrid">
@@ -293,7 +315,8 @@ function Exhibition() {
                         <span className="checkCircle">✓</span> Literature review
                       </li>
                       <li>
-                        <span className="checkCircle">✓</span> Faculty mentorship
+                        <span className="checkCircle">✓</span> Faculty
+                        mentorship
                       </li>
                       <li>
                         <span className="checkCircle">✓</span> Live validation
@@ -301,7 +324,7 @@ function Exhibition() {
                     </ul>
                   </div>
                   <div className="pillarIcon3d iconCoral" aria-hidden="true">
-                    📣
+                    <img src="/gradia/research.png" alt="" loading="lazy" />
                   </div>
                 </div>
 
@@ -324,7 +347,7 @@ function Exhibition() {
                     </ul>
                   </div>
                   <div className="pillarIcon3d iconCyan" aria-hidden="true">
-                    🧊
+                    <img src="/gradia/hardware.png" alt="" loading="lazy" />
                   </div>
                 </div>
 
@@ -347,7 +370,7 @@ function Exhibition() {
                     </ul>
                   </div>
                   <div className="pillarIcon3d iconViolet" aria-hidden="true">
-                    💻
+                    <img src="/gradia/software.png" alt="" loading="lazy" />
                   </div>
                 </div>
               </div>
@@ -410,8 +433,8 @@ function Exhibition() {
                       <h3>Student &amp; faculty teams</h3>
                       <ul className="pillarList">
                         <li>
-                          <span className="checkCircle">✓</span>{" "}
-                          {rows.length} published innovations
+                          <span className="checkCircle">✓</span> {rows.length}{" "}
+                          published innovations
                         </li>
                         <li>
                           <span className="checkCircle">✓</span>{" "}
