@@ -3,9 +3,9 @@
 This guide walks through deploying **Innovation Nexus** (`public-api` + `public-web` and `admin-api` + `admin-web`) to Cloudflare using the GitHub Actions workflow in [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml).
 
 ## 1. Prerequisites
-- A Cloudflare account with your domain active on Cloudflare DNS.
+- A Cloudflare account with your domain active on Cloudflare DNS (keep **at least 2 free DNS record slots** below Cloudflare's 200-record limit so custom domain routing can be created).
 - A GitHub repository pushed to `origin` (`askh-tamrakar/inovation-nexux`).
-- Separate hostnames for public and admin (for example: `innovation-staging.humorphichlabs.club` and `admin-staging.humorphichlabs.club`). Do **not** reuse `admin-dev.humorphichlabs.club` if it is already mapped to your local tunnel.
+- Separate hostnames for public and admin (for example: `nexus.humorphichlabs.club` and `admin.humorphichlabs.club`). Do **not** reuse `admin-dev.humorphichlabs.club` if it is already mapped to your local tunnel.
 
 ## 2. Provision Cloudflare Resources (once per environment)
 
@@ -39,7 +39,7 @@ Copy the token value and your **Account ID** (found on the right sidebar of the 
 
 ## 4. Configure Cloudflare Access for `ADMIN_HOST`
 In **Cloudflare Zero Trust → Access → Applications → Add an application → Self-hosted**:
-- Protect the entire admin hostname (e.g. `admin-staging.humorphichlabs.club`).
+- Protect the entire admin hostname (e.g. `admin.humorphichlabs.club`).
 - Add a policy allowing your authorized admin email(s).
 - Copy:
   - **Team Domain** (`https://<your-team>.cloudflareaccess.com`) → `ACCESS_ISSUER`
@@ -61,8 +61,8 @@ Go to **GitHub Repo → Settings → Environments → New environment**: create 
 | `PRIVATE_D1_ID` | UUID of `nexus-private-staging` (must differ from `PUBLIC_D1_ID`) |
 | `PUBLIC_BUCKET` | `nexus-public-media-staging` |
 | `PRIVATE_BUCKET` | `nexus-private-media-staging` (must differ from `PUBLIC_BUCKET`) |
-| `PUBLIC_HOST` | `innovation-staging.humorphichlabs.club` (hostname only, **no** `https://`) |
-| `ADMIN_HOST` | `admin-staging.humorphichlabs.club` (hostname only, **no** `https://`) |
+| `PUBLIC_HOST` | `nexus.humorphichlabs.club` (hostname only, **no** `https://`) |
+| `ADMIN_HOST` | `admin.humorphichlabs.club` (hostname only, **no** `https://`) |
 | `ACCESS_ISSUER` | `https://<your-team>.cloudflareaccess.com` |
 | `ACCESS_AUDIENCE` | Access Application AUD tag |
 
@@ -79,7 +79,7 @@ The workflow will automatically:
 3. Dry-run both Worker bundles.
 4. Apply remote D1 migrations (`PUBLIC` and `PRIVATE`).
 5. Deploy `nexus-public-<env>` and `nexus-admin-<env>` with custom domains.
-6. Smoke-test `/api/health`, all 20 wall slots, and verify `/api/projects` rejects anonymous requests.
+6. Smoke-test `/api/health`, `/q/20`, and verify `/api/projects` rejects anonymous requests.
 
 ## 7. Bootstrap the First Super Admin (once per environment)
 After the first deploy applies migrations, add your Access login email to the **remote** `PRIVATE` D1 database:
@@ -89,4 +89,3 @@ pnpm exec wrangler d1 execute PRIVATE --config apps/admin-api/deployment.generat
 ```
 
 *(Replace `staging` with `production` for production, and `you@example.com` with your exact Cloudflare Access email. You can also run this query directly inside the Cloudflare Dashboard → D1 → `nexus-private-<env>` → Console.)*
-

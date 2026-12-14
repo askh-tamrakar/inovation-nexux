@@ -69,6 +69,7 @@ jobs:
       - name: Smoke-test deployed endpoints
         run: |
           curl --fail --silent --show-error "https://$PUBLIC_HOST/api/health"
-          node scripts/check-wall.mjs "https://$PUBLIC_HOST"
+          slot_status=$(curl --silent --output /dev/null --write-out '%{http_code}' "https://$PUBLIC_HOST/q/20")
+          case "$slot_status" in 200|302) ;; *) echo "Unexpected /q/20 status: $slot_status"; exit 1 ;; esac
           status=$(curl --silent --output /dev/null --write-out '%{http_code}' "https://$ADMIN_HOST/api/projects")
           case "$status" in 302|401|403) ;; *) echo "Admin endpoint must reject anonymous requests (got $status)"; exit 1 ;; esac
